@@ -52,3 +52,6 @@ static_assert((offsetof (struct voodoo2_config, busSnoop1)) == 0x48);
 static_assert((offsetof (struct voodoo2_config, cfgStatus)) == 0x4c);
 static_assert((offsetof (struct voodoo2_config, cfgScratch)) == 0x50);
 static_assert((offsetof (struct voodoo2_config, siProcess)) == 0x54);
+
+typedef struct voodoo2_config voodoo2_config;
+

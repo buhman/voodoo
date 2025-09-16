@@ -83,6 +83,8 @@ def render_all(buf):
     yield '#include "reg.h"'
     yield ""
     yield from render_struct(buf)
+    yield ""
+    yield "typedef struct voodoo2_config voodoo2_config;"
 
 with open(sys.argv[1], 'r') as f:
     buf = f.read()

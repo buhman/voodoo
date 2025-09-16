@@ -205,6 +205,8 @@ def render_all(rls):
     yield ""
     yield from render_register_struct(rls, max_length)
     yield from render_static_assert(rls, max_length)
+    yield ""
+    yield "typedef struct voodoo2_reg voodoo2_reg;"
 
 with open(sys.argv[1], 'r') as f:
     buf = f.read()

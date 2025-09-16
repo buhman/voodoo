@@ -3,8 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "reg32.h"
-
+#include "reg.h"
 
 struct voodoo2_reg {
   reg32 status;            // (r ) Voodoo2 Graphics Status
@@ -335,3 +334,6 @@ static_assert((offsetof (struct voodoo2_reg, trexInit0))         == 0x31c);
 static_assert((offsetof (struct voodoo2_reg, trexInit1))         == 0x320);
 static_assert((offsetof (struct voodoo2_reg, nccTable0[0]))      == 0x324);
 static_assert((offsetof (struct voodoo2_reg, nccTable1[0]))      == 0x354);
+
+typedef struct voodoo2_reg voodoo2_reg;
+
