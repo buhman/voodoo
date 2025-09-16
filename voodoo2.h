@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef volatile uint32_t reg32;
+#include "reg32.h"
 
 
 struct voodoo2_reg {

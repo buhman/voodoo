@@ -201,7 +201,7 @@ def render_all(rls):
     yield "#include <stddef.h>"
     yield "#include <stdint.h>"
     yield ""
-    yield "typedef volatile uint32_t reg32;"
+    yield '#include "reg.h"'
     yield ""
     yield from render_register_struct(rls, max_length)
     yield from render_static_assert(rls, max_length)

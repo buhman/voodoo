@@ -3,3 +3,12 @@
 *.pyc
 __pycache__
 *.gch
+*.o
+*.mod
+*.ko
+*~
+*.symvers
+.*
+*.cmd
+*.order
+*.mod.c
