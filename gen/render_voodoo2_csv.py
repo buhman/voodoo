@@ -2,6 +2,7 @@ import csv
 import sys
 from dataclasses import dataclass
 from generate import renderer
+import re
 
 @dataclass
 class RegisterBitDef:
@@ -81,15 +82,19 @@ def bit_mask(d):
     high, low = d.bits
     return (1 << ((high - low) + 1)) - 1
 
+def is_function_bit(d):
+    infer_by_name = re.match("^.*_[0-9]$", d.bit_name) and "gpio_" not in d.bit_name.lower()
+    return bit_mask(d) != 1 or infer_by_name
+
 def format_value(d):
     if d.enum_name is not None:
         assert d.enum_value is not None
         assert d.enum_value <= bit_mask(d)
         return f"({d.enum_value} << {d.bits[1]})"
-    elif bit_mask(d) == 1:
-        return f"(1 << {d.bits[1]})"
-    else:
+    elif is_function_bit(d):
         return f"(((n) & {hex(bit_mask(d))}) << {d.bits[1]})"
+    else:
+        return f"(1 << {d.bits[1]})"
 
 def format_macro(d):
     macro = f"{d.name.upper()}"
@@ -98,7 +103,7 @@ def format_macro(d):
     macro += f"__{d.bit_name.upper()}"
     if d.enum_name is not None:
         macro += f"__{d.enum_name.upper()}"
-    elif bit_mask(d) != 1:
+    elif is_function_bit(d):
         macro += "(n)"
     return macro
 
