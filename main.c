@@ -271,7 +271,7 @@ int main()
     | FBIINIT1__DRIVE_VIDEO_TIMING_BLANK_OUTPUTS
     | FBIINIT1__DRIVE_VIDEO_TIMING_HSYNC_VSYNC_OUTPUTS
     | FBIINIT1__DRIVE_VIDEO_TIMING_DCLK_OUTPUT
-    | FBIINIT1__VIDEO_TIMING_VCLK_INPUT_SELECT_0(0)
+    | FBIINIT1__VIDEO_TIMING_VCLK_INPUT_SELECT_0(0) // vid_clk_2x
     | FBIINIT1__VIDEO_TIMING_VCLK_SOURCE_SELECT__VID_CLK_2X_SEL
     | FBIINIT1__NUMBER_OF_32X32_VIDEO_TILES_IN_HORIZONTAL_DIMENSION_5(x_tiles_5)
     ;
@@ -299,7 +299,8 @@ int main()
   wait_graphics_busy(voodoo2);
 
   voodoo2->fbiInit5
-    = FBIINIT5__INVERT_DAC_HSYNC_OUTPUT_TO_DAC
+    = FBIINIT5__VIDEO_TIMING_VCLK_INPUT_SELECT_1(0) // vid_clk_2x
+    | FBIINIT5__INVERT_DAC_HSYNC_OUTPUT_TO_DAC
     | FBIINIT5__INVERT_DAC_VSYNC_OUTPUT_TO_DAC
     ;
   wait_graphics_busy(voodoo2);
@@ -358,34 +359,52 @@ int main()
   write_fd_u32(config_fd, PCI__CONFIG__INIT_ENABLE, init_enable);
   wait_graphics_busy(voodoo2);
 
-  static const uint16_t panda[] __attribute__((aligned(4))) = {
-    #include "panda.rgb565.inc"
-  };
-  static const uint16_t bear[] __attribute__((aligned(4))) = {
-    #include "bear.rgb565.inc"
-  };
+  if (0) {
+    static const uint16_t panda[] __attribute__((aligned(4))) = {
+      #include "panda.rgb565.inc"
+    };
+    static const uint16_t bear[] __attribute__((aligned(4))) = {
+      #include "bear.rgb565.inc"
+    };
 
-  while (true) {
-    volatile uint16_t * framebuffer
-      = (volatile uint16_t * )(((ptrdiff_t)resource0_base) + 0x0400000);
+    while (true) {
+      volatile uint16_t * framebuffer
+        = (volatile uint16_t * )(((ptrdiff_t)resource0_base) + 0x0400000);
 
-    printf("panda\n");
-    for (int y = 0; y < 600; y++) {
-      for (int x = 0; x < 800; x++) {
-        framebuffer[y * 1024 + x] = panda[y * 800 + x];
-        wait_graphics_busy(voodoo2);
+      printf("panda\n");
+      for (int y = 0; y < 600; y++) {
+        for (int x = 0; x < 800; x++) {
+          framebuffer[y * 1024 + x] = panda[y * 800 + x];
+          wait_graphics_busy(voodoo2);
+        }
       }
-    }
-    sleep(1);
-    printf("bear\n");
-    for (int y = 0; y < 600; y++) {
-      for (int x = 0; x < 800; x++) {
-        framebuffer[y * 1024 + x] = bear[y * 800 + x];
-        wait_graphics_busy(voodoo2);
+      sleep(1);
+      printf("bear\n");
+      for (int y = 0; y < 600; y++) {
+        for (int x = 0; x < 800; x++) {
+          framebuffer[y * 1024 + x] = bear[y * 800 + x];
+          wait_graphics_busy(voodoo2);
+        }
       }
+      sleep(1);
     }
-    sleep(1);
   }
+
+  ////////////////////////////////////////////////////////////////////////
+  // triangle
+  ////////////////////////////////////////////////////////////////////////
+
+  voodoo2->sSetupMode
+    = SSETUPMODE__SETUP_RED_GREEN_BLUE
+    ;
+
+  voodoo2->sBeginTriCMD = 1;
+
+  voodoo2->sVx = 10;
+  voodoo2->sVy = 10;
+  voodoo2->sVy = 10;
+
+  voodoo2->sDrawTriCMD = 1;
 
   ////////////////////////////////////////////////////////////////////////
   // cleanup

@@ -40,36 +40,36 @@ struct voodoo2_reg {
   reg32 dWdY;              // ( w) Change in 1/W with respect to Y (2.30 format)
   reg32 triangleCMD;       // ( w) Execute TRIANGLE command (floating point)
   reg32 _reserved0[1];
-  reg32 fvertexAx;         // ( w) Vertex A x-coordinate location (floating point)
-  reg32 fvertexAy;         // ( w) Vertex A y-coordinate location (floating point)
-  reg32 fvertexBx;         // ( w) Vertex B x-coordinate location (floating point)
-  reg32 fvertexBy;         // ( w) Vertex B y-coordinate location (floating point)
-  reg32 fvertexCx;         // ( w) Vertex C x-coordinate location (floating point)
-  reg32 fvertexCy;         // ( w) Vertex C y-coordinate location (floating point)
-  reg32 fstartR;           // ( w) Starting Red parameter (floating point)
-  reg32 fstartG;           // ( w) Starting Green parameter (floating point)
-  reg32 fstartB;           // ( w) Starting Blue parameter (floating point)
-  reg32 fstartZ;           // ( w) Starting Z parameter (floating point)
-  reg32 fstartA;           // ( w) Starting Alpha parameter (floating point)
-  reg32 fstartS;           // ( w) Starting S/W parameter (floating point)
-  reg32 fstartT;           // ( w) Starting T/W parameter (floating point)
-  reg32 fstartW;           // ( w) Starting 1/W parameter (floating point)
-  reg32 fdRdX;             // ( w) Change in Red with respect to X (floating point)
-  reg32 fdGdX;             // ( w) Change in Green with respect to X (floating point)
-  reg32 fdBdX;             // ( w) Change in Blue with respect to X (floating point)
-  reg32 fdZdX;             // ( w) Change in Z with respect to X (floating point)
-  reg32 fdAdX;             // ( w) Change in Alpha with respect to X (floating point)
-  reg32 fdSdX;             // ( w) Change in S/W with respect to X (floating point)
-  reg32 fdTdX;             // ( w) Change in T/W with respect to X (floating point)
-  reg32 fdWdX;             // ( w) Change in 1/W with respect to X (floating point)
-  reg32 fdRdY;             // ( w) Change in Red with respect to Y (floating point)
-  reg32 fdGdY;             // ( w) Change in Green with respect to Y (floating point)
-  reg32 fdBdY;             // ( w) Change in Blue with respect to Y (floating point)
-  reg32 fdZdY;             // ( w) Change in Z with respect to Y (floating point)
-  reg32 fdAdY;             // ( w) Change in Alpha with respect to Y (floating point)
-  reg32 fdSdY;             // ( w) Change in S/W with respect to Y (floating point)
-  reg32 fdTdY;             // ( w) Change in T/W with respect to Y (floating point)
-  reg32 fdWdY;             // ( w) Change in 1/W with respect to Y (floating point)
+  reg32f fvertexAx;         // ( w) Vertex A x-coordinate location (floating point)
+  reg32f fvertexAy;         // ( w) Vertex A y-coordinate location (floating point)
+  reg32f fvertexBx;         // ( w) Vertex B x-coordinate location (floating point)
+  reg32f fvertexBy;         // ( w) Vertex B y-coordinate location (floating point)
+  reg32f fvertexCx;         // ( w) Vertex C x-coordinate location (floating point)
+  reg32f fvertexCy;         // ( w) Vertex C y-coordinate location (floating point)
+  reg32f fstartR;           // ( w) Starting Red parameter (floating point)
+  reg32f fstartG;           // ( w) Starting Green parameter (floating point)
+  reg32f fstartB;           // ( w) Starting Blue parameter (floating point)
+  reg32f fstartZ;           // ( w) Starting Z parameter (floating point)
+  reg32f fstartA;           // ( w) Starting Alpha parameter (floating point)
+  reg32f fstartS;           // ( w) Starting S/W parameter (floating point)
+  reg32f fstartT;           // ( w) Starting T/W parameter (floating point)
+  reg32f fstartW;           // ( w) Starting 1/W parameter (floating point)
+  reg32f fdRdX;             // ( w) Change in Red with respect to X (floating point)
+  reg32f fdGdX;             // ( w) Change in Green with respect to X (floating point)
+  reg32f fdBdX;             // ( w) Change in Blue with respect to X (floating point)
+  reg32f fdZdX;             // ( w) Change in Z with respect to X (floating point)
+  reg32f fdAdX;             // ( w) Change in Alpha with respect to X (floating point)
+  reg32f fdSdX;             // ( w) Change in S/W with respect to X (floating point)
+  reg32f fdTdX;             // ( w) Change in T/W with respect to X (floating point)
+  reg32f fdWdX;             // ( w) Change in 1/W with respect to X (floating point)
+  reg32f fdRdY;             // ( w) Change in Red with respect to Y (floating point)
+  reg32f fdGdY;             // ( w) Change in Green with respect to Y (floating point)
+  reg32f fdBdY;             // ( w) Change in Blue with respect to Y (floating point)
+  reg32f fdZdY;             // ( w) Change in Z with respect to Y (floating point)
+  reg32f fdAdY;             // ( w) Change in Alpha with respect to Y (floating point)
+  reg32f fdSdY;             // ( w) Change in S/W with respect to Y (floating point)
+  reg32f fdTdY;             // ( w) Change in T/W with respect to Y (floating point)
+  reg32f fdWdY;             // ( w) Change in 1/W with respect to Y (floating point)
   reg32 ftriangleCMD;      // ( w) Execute TRIANGLE command (floating point)
   reg32 fbzColorPath;      // (rw) Chuck Color Path Control
   reg32 fogMode;           // (rw) Fog Mode Control
@@ -127,21 +127,21 @@ struct voodoo2_reg {
   reg32 fbiSwapHistory;    // (r ) Swap History Register
   reg32 fbiTrianglesOut;   // (r ) Triangle Counter (Number triangles drawn)
   reg32 sSetupMode;        // ( w) Triangle setup mode
-  reg32 sVx;               // ( w) Triangle setup X
-  reg32 sVy;               // ( w) Triangle setup Y
+  reg32f sVx;               // ( w) Triangle setup X (floating point)
+  reg32f sVy;               // ( w) Triangle setup Y (floating point)
   reg32 sARGB;             // ( w) Triangle setup Alpha, Red, Green, Blue
-  reg32 sRed;              // ( w) Triangle setup Red value
-  reg32 sGreen;            // ( w) Triangle setup Green value
-  reg32 sBlue;             // ( w) Triangle setup Blue value
-  reg32 sAlpha;            // ( w) Triangle setup Alpha value
-  reg32 sVz;               // ( w) Triangle setup Z
-  reg32 sWb;               // ( w) Triangle setup Global W
-  reg32 sWtmu0;            // ( w) Triangle setup Tmu0 & Tmu1 W
-  reg32 sS_W0;             // ( w) Triangle setup Tmu0 & Tmu1 S/W
-  reg32 sT_W0;             // ( w) Triangle setup Tmu0 & Tmu1 T/W
-  reg32 sWtmu1;            // ( w) Triangle setup Tmu1 only W
-  reg32 sS_Wtmu1;          // ( w) Triangle setup Tmu1 only S/W
-  reg32 sT_Wtmu1;          // ( w) Triangle setup Tmu1 only T/W
+  reg32f sRed;              // ( w) Triangle setup Red value (floating point)
+  reg32f sGreen;            // ( w) Triangle setup Green value (floating point)
+  reg32f sBlue;             // ( w) Triangle setup Blue value (floating point)
+  reg32f sAlpha;            // ( w) Triangle setup Alpha value (floating point)
+  reg32f sVz;               // ( w) Triangle setup Z (floating point)
+  reg32f sWb;               // ( w) Triangle setup Global W (floating point)
+  reg32f sWtmu0;            // ( w) Triangle setup Tmu0 & Tmu1 W (floating point)
+  reg32f sS_W0;             // ( w) Triangle setup Tmu0 & Tmu1 S/W (floating point)
+  reg32f sT_W0;             // ( w) Triangle setup Tmu0 & Tmu1 T/W (floating point)
+  reg32f sWtmu1;            // ( w) Triangle setup Tmu1 only W (floating point)
+  reg32f sS_Wtmu1;          // ( w) Triangle setup Tmu1 only S/W (floating point)
+  reg32f sT_Wtmu1;          // ( w) Triangle setup Tmu1 only T/W (floating point)
   reg32 sDrawTriCMD;       // ( w) Triangle setup (Draw)
   reg32 sBeginTriCMD;      // ( w) Triangle setup Start New triangle
   reg32 _reserved3[6];

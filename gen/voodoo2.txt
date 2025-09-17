@@ -137,21 +137,21 @@ reserved           0x254(596)                 n/a                 n/a  n/a      
 fbiSwapHistory     0x258(600)                 31:0  Chuck         R    n/a         Swap History Register
 fbiTrianglesOut    0x25c(604)                 23:0  Chuck         R    n/a         Triangle Counter (Number triangles drawn)
 sSetupMode         0x260(608)                 19:0  Chuck         W    Yes / Yes   Triangle setup mode
-sVx                0x264(612)                 31:0  Chuck+Bruce*  W    Yes / Yes   Triangle setup X
-sVy                0x268(616)                 31:0  Chuck+Bruce*  W    Yes / Yes   Triangle setup Y
+sVx                0x264(612)                 31:0  Chuck+Bruce*  W    Yes / Yes   Triangle setup X (floating point)
+sVy                0x268(616)                 31:0  Chuck+Bruce*  W    Yes / Yes   Triangle setup Y (floating point)
 sARGB              0x26c(620)                 31:0  Chuck+Bruce*  W    Yes / Yes   Triangle setup Alpha, Red, Green, Blue
-sRed               0x270(624)                 31:0  Chuck         W    Yes / Yes   Triangle setup Red value
-sGreen             0x274(628)                 31:0  Chuck         W    Yes / Yes   Triangle setup Green value
-sBlue              0x278(632)                 31:0  Chuck         W    Yes / Yes   Triangle setup Blue value
-sAlpha             0x27c(636)                 31:0  Chuck         W    Yes / Yes   Triangle setup Alpha value
-sVz                0x280(640)                 31:0  Chuck         W    Yes / Yes   Triangle setup Z
-sWb                0x284(644)                 31:0  Chuck+Bruce*  W    Yes / Yes   Triangle setup Global W
-sWtmu0             0x288(648)                 31:0  Bruce*        W    Yes / Yes   Triangle setup Tmu0 & Tmu1 W
-sS/W0              0x28c(652)                 31:0  Bruce*        W    Yes / Yes   Triangle setup Tmu0 & Tmu1 S/W
-sT/W0              0x290(656)                 31:0  Bruce*        W    Yes / Yes   Triangle setup Tmu0 & Tmu1 T/W
-sWtmu1             0x294(660)                 31:0  Bruce-1       W    Yes / Yes   Triangle setup Tmu1 only W
-sS/Wtmu1           0x298(664)                 31:0  Bruce-1       W    Yes / Yes   Triangle setup Tmu1 only S/W
-sT/Wtmu1           0x29c(668)                 31:0  Bruce-1       W    Yes / Yes   Triangle setup Tmu1 only T/W
+sRed               0x270(624)                 31:0  Chuck         W    Yes / Yes   Triangle setup Red value (floating point)
+sGreen             0x274(628)                 31:0  Chuck         W    Yes / Yes   Triangle setup Green value (floating point)
+sBlue              0x278(632)                 31:0  Chuck         W    Yes / Yes   Triangle setup Blue value (floating point)
+sAlpha             0x27c(636)                 31:0  Chuck         W    Yes / Yes   Triangle setup Alpha value (floating point)
+sVz                0x280(640)                 31:0  Chuck         W    Yes / Yes   Triangle setup Z (floating point)
+sWb                0x284(644)                 31:0  Chuck+Bruce*  W    Yes / Yes   Triangle setup Global W (floating point)
+sWtmu0             0x288(648)                 31:0  Bruce*        W    Yes / Yes   Triangle setup Tmu0 & Tmu1 W (floating point)
+sS/W0              0x28c(652)                 31:0  Bruce*        W    Yes / Yes   Triangle setup Tmu0 & Tmu1 S/W (floating point)
+sT/W0              0x290(656)                 31:0  Bruce*        W    Yes / Yes   Triangle setup Tmu0 & Tmu1 T/W (floating point)
+sWtmu1             0x294(660)                 31:0  Bruce-1       W    Yes / Yes   Triangle setup Tmu1 only W (floating point)
+sS/Wtmu1           0x298(664)                 31:0  Bruce-1       W    Yes / Yes   Triangle setup Tmu1 only S/W (floating point)
+sT/Wtmu1           0x29c(668)                 31:0  Bruce-1       W    Yes / Yes   Triangle setup Tmu1 only T/W (floating point)
 sDrawTriCMD        0x2a0(672)                 31:0  Chuck+Bruce*  W    Yes / Yes   Triangle setup (Draw)
 sBeginTriCMD       0x2a4(676)                 31:0  Chuck         W    Yes / Yes   Triangle setup Start New triangle
 reserved           0x2a8(680)                 n/a                 n/a  n/a n/a

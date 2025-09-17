@@ -160,15 +160,21 @@ def format_rw(r_w):
 def sanitize(name):
     return name.replace("/", "_")
 
+def type(rl):
+    if "floating point" in rl.description and not rl.name.endswith("CMD"):
+        return "reg32f"
+    else:
+        return "reg32"
+
 def format_register_line(rl, max_length):
     if rl.start_address == rl.end_address:
         space = ' ' * (max_length - len(rl.name))
-        return f"reg32 {sanitize(rl.name)};{space} // ({format_rw(rl.r_w)}) {rl.description}"
+        return f"{type(rl)} {sanitize(rl.name)};{space} // ({format_rw(rl.r_w)}) {rl.description}"
     else:
         length = (rl.end_address - rl.start_address) // 4 + 1
         length_s = f"[{length}]"
         space = ' ' * (max_length - (len(rl.name) + len(length_s)))
-        return f"reg32 {sanitize(rl.name)}{length_s};{space} // ({format_rw(rl.r_w)}) {rl.description}"
+        return f"{type(rl)} {sanitize(rl.name)}{length_s};{space} // ({format_rw(rl.r_w)}) {rl.description}"
 
 def render_register_struct(rls, max_length):
     last_address = -4
