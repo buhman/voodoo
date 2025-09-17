@@ -5,4 +5,4 @@
 	python gen/rgb_txt.py $< > $@
 
 main: main.c bear.rgb565.inc panda.rgb565.inc
-	gcc -g -Og -std=c23 $< -o $@
+	gcc -g -Og -lm -std=gnu23 $< -o $@
