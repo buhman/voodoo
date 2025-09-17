@@ -13,3 +13,5 @@ __pycache__
 *.order
 *.mod.c
 *.out
+*.rgb565.inc
+main
