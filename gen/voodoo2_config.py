@@ -1,5 +1,6 @@
 import sys
 from generate import renderer
+import string
 
 with open(sys.argv[1], 'r') as f:
     buf = f.read()
@@ -54,6 +55,18 @@ def reg_type(length):
         return "reg32"
     assert False, length
 
+
+def format_name(s):
+    def do():
+        prev_lower = False
+        for i, c in enumerate(s):
+            if prev_lower and i > 0 and c in string.ascii_uppercase:
+                yield "_"
+            prev_lower = c in string.ascii_lowercase
+            yield c.upper()
+
+    return "".join(do())
+
 def render_struct(buf):
     next_address = 0
     reserved_ix = 0
@@ -65,14 +78,19 @@ def render_struct(buf):
             reserved_ix += 1
         length = bits_length(bits)
         arr = "" if length != 3 else "[3]"
-        yield f"{reg_type(length)} {register_name}{arr};"
+        yield f"{reg_type(length)} {format_name(register_name)}{arr};"
         next_address = addr + length
     yield "};"
     yield ""
     for register_name, addr, bits, description in lines:
         length = bits_length(bits)
         arr = "" if length != 3 else "[0]"
-        yield f"static_assert((offsetof (struct voodoo2_config, {register_name}{arr})) == 0x{addr:02x});"
+        yield f"static_assert((offsetof (struct voodoo2_config, {format_name(register_name)}{arr})) == 0x{addr:02x});"
+
+def render_macros(buf):
+    lines = list(parse_lines(buf))
+    for register_name, addr, bits, description in lines:
+        yield f"#define PCI__CONFIG__{format_name(register_name)} (0x{addr:02x})"
 
 def render_all(buf):
     yield "#pragma once"
@@ -82,7 +100,7 @@ def render_all(buf):
     yield ""
     yield '#include "reg.h"'
     yield ""
-    yield from render_struct(buf)
+    yield from render_macros(buf)
     yield ""
     yield "typedef struct voodoo2_config voodoo2_config;"
 

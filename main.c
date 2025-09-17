@@ -10,52 +10,25 @@
 #include "voodoo2.h"
 #include "voodoo2_bits.h"
 #include "voodoo2_config.h"
-#include "dac.h"
+#include "voodoo2_config_bits.h"
+#include "ics5342.h"
 
-struct name_int {
-  const char * name;
-  uint32_t value;
-};
-
-void print_registers(struct voodoo2_reg * reg)
-{
-  const struct name_int registers[] = {
-    {"status", reg->status},
-    {"fbiInit0", reg->fbiInit0},
-    {"fbiInit1", reg->fbiInit1},
-    {"fbiInit2", reg->fbiInit2},
-    {"fbiInit3", reg->fbiInit3},
-    {"fbiInit4", reg->fbiInit4},
-    {"fbiInit5", reg->fbiInit5},
-    {"fbiInit6", reg->fbiInit6},
-    {"fbiInit7", reg->fbiInit7},
-    //
-    {"backPorch", reg->backPorch},
-    {"videoDimensions", reg->videoDimensions},
-    {"hSync", reg->hSync},
-    {"vSync", reg->vSync},
-  };
-
-  for (int i = 0; i < (sizeof (registers)) / (sizeof (registers[0])); i++) {
-    printf("%s %08x\n", registers[i].name, registers[i].value);
-  }
-}
-
-static inline void wait_graphics_busy(voodoo2_reg * voodoo2)
+static inline bool _wait_graphics_busy(voodoo2_reg * voodoo2)
 {
   int cnt = 0;
   for (int i = 0; i < 4096; i++) {
     if (voodoo2->status & STATUS__GRAPHICS_BUSY) {
-      cnt += 1;
-    } else {
       cnt = 0;
+    } else {
+      cnt += 1;
     }
     if (cnt >= 3)
-      return;
+      return true;
   }
-
-  assert(!"busy wait timeout");
+  return false;
 }
+
+#define wait_graphics_busy(voodoo2) assert(_wait_graphics_busy(voodoo2));
 
 static inline void dac_data_read(voodoo2_reg * voodoo2,
                                  int data,
@@ -128,40 +101,132 @@ static inline mn_t dac_read_pll_16(voodoo2_reg * voodoo2,
   return (mn_t){ m, n };
 }
 
+uint8_t read_fd_u8(int fd, uint32_t offset)
+{
+  off_t ret = lseek(fd, offset, SEEK_SET);
+  assert(ret == offset);
+  uint8_t value;
+  ssize_t len = read(fd, &value, 1);
+  assert(len == 1);
+  return value;
+}
+
+uint16_t read_fd_u16(int fd, uint32_t offset)
+{
+  off_t ret = lseek(fd, offset, SEEK_SET);
+  assert(ret == offset);
+  uint16_t value;
+  ssize_t len = read(fd, &value, 2);
+  assert(len == 2);
+  return value;
+}
+
+void write_fd_u8(int fd, uint32_t offset, uint8_t value)
+{
+  off_t ret = lseek(fd, offset, SEEK_SET);
+  assert(ret == offset);
+  ssize_t len = write(fd, &value, 1);
+  assert(len == 1);
+}
+
+void write_fd_u32(int fd, uint32_t offset, uint32_t value)
+{
+  off_t ret = lseek(fd, offset, SEEK_SET);
+  assert(ret == offset);
+  ssize_t len = write(fd, &value, 4);
+  assert(len == 4);
+}
+
 int main()
 {
   const char * config_path = "/sys/bus/pci/devices/0000:02:0a.0/config";
-  int fd = open(config_path, O_RDWR | O_SYNC);
-  assert(fd >= 0);
+  int config_fd = open(config_path, O_RDWR | O_SYNC);
+  assert(config_fd >= 0);
 
-  uint32_t config_size = (sizeof (struct voodoo2_config));
+  uint16_t vendor_id = read_fd_u16(config_fd, PCI__CONFIG__VENDOR_ID);
+  uint16_t device_id = read_fd_u16(config_fd, PCI__CONFIG__DEVICE_ID);
+  printf("Vendor ID: %04x\n", vendor_id);
+  printf("Device ID: %04x\n", device_id);
+  assert(vendor_id == 0x121a);
+  assert(device_id == 0x0002);
 
-  void * config_base = mmap(0, config_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-  assert(config_base != MAP_FAILED);
-  voodoo2_config * config = (voodoo2_config *)config_base;
+  ////////////////////////////////////////////////////////////////////////
+  // PCI enable
+  ////////////////////////////////////////////////////////////////////////
+  {
+    const char * enable_path = "/sys/bus/pci/devices/0000:02:0a.0/enable";
+    int enable_fd = open(enable_path, O_RDWR | O_SYNC);
+    assert(enable_fd >= 0);
 
-  printf("Vendor ID: %04x\n", config->Vendor_ID);
-  printf("Device ID: %04x\n", config->Device_ID);
+    if (read_fd_u8(enable_fd, 0) == '0') {
+      write_fd_u8(enable_fd, 0, '1'); // enable
+      assert(read_fd_u8(enable_fd, 0) != '0');
+    }
+    close(enable_fd);
+  }
 
-  munmap(config_base, config_size);
-  close(fd);
+  ////////////////////////////////////////////////////////////////////////
+  // PCI resource0
+  ////////////////////////////////////////////////////////////////////////
+  const char * resource0_path = "/sys/bus/pci/devices/0000:02:0a.0/resource0";
+  int resource0_fd = open(resource0_path, O_RDWR | O_SYNC);
+  assert(resource0_fd >= 0);
+
+  uint32_t resource0_size = 16 * 1024 * 1024;
+  void * resource0_base = mmap(0, resource0_size, PROT_READ | PROT_WRITE, MAP_SHARED, resource0_fd, 0);
+  assert(resource0_base != MAP_FAILED);
+
+  voodoo2_reg * voodoo2 = (voodoo2_reg *)resource0_base;
+
+  int init_enable;
+
+  ////////////////////////////////////////////////////////////////////////
+  // reset
+  ////////////////////////////////////////////////////////////////////////
+
+  init_enable
+    = INIT_ENABLE__ENABLE_WRITES_TO_HARDWARE_REGISTERS;
+  write_fd_u32(config_fd, PCI__CONFIG__INIT_ENABLE, init_enable);
+  //wait_graphics_busy(voodoo2);
+
+  voodoo2->fbiInit0
+    = FBIINIT0__CHUCK_GRAPHICS_RESET
+    | FBIINIT0__CHUCK_FIFO_RESET
+    ;
+  wait_graphics_busy(voodoo2);
+
+  voodoo2->fbiInit1
+    = FBIINIT1__VIDEO_TIMING_RESET
+    ;
+  wait_graphics_busy(voodoo2);
+
+  voodoo2->fbiInit2
+    = 0; // disable DRAM refresh
+  wait_graphics_busy(voodoo2);
+
+  ////////////////////////////////////////////////////////////////////////
+  // DAC initialization
+  ////////////////////////////////////////////////////////////////////////
+
+  init_enable
+    = INIT_ENABLE__ENABLE_WRITES_TO_HARDWARE_REGISTERS
+    | INIT_ENABLE__REMAP_FBIINIT2_FBIINIT3_TO_DACREAD_VIDEOCHECKSUM;
+  write_fd_u32(config_fd, PCI__CONFIG__INIT_ENABLE, init_enable);
+  wait_graphics_busy(voodoo2);
+
+  int command = DAC__COMMAND__COLOR_MODE__16BIT_DIRECT_COLOR_WITH_BYPASS;
+  dac_data_write(voodoo2, command, DAC__RS__COMMAND);
+  wait_graphics_busy(voodoo2);
+  dac_data_read(voodoo2, command, DAC__RS__COMMAND);
+  wait_graphics_busy(voodoo2);
+  int command_read = voodoo2->fbiInit2 & 0xff;
+  printf("dac read: DAC__RS__COMMAND: m: %02x\n", command_read);
+
+  ////////////////////////////////////////////////////////////////////////
+  // cleanup
+  ////////////////////////////////////////////////////////////////////////
+  close(config_fd);
+  close(resource0_fd);
 
   return 0;
-
-  /*
-  const char * filename = "/sys/bus/pci/devices/0000:02:0a.0/resource0";
-
-  int fd = open(filename, O_RDWR | O_SYNC);
-  assert(fd >= 0);
-
-  uint32_t map_size = 0x4000;
-
-  void * map_base = mmap(0, map_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-  assert(map_base != MAP_FAILED);
-
-  struct voodoo2_reg * reg = (struct voodoo2_reg *)map_base;
-  print_registers(reg);
-
-  close(fd);
-  */
 }
